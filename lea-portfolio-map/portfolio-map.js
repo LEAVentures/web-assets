@@ -166,7 +166,7 @@
     '.pmap-toggle button:focus-visible,.pmap-ctl button:focus-visible,.pmap-m:focus-visible{outline:2px solid var(--pmap-brand);outline-offset:2px}',
     '.pmap-wrap{position:relative;width:100%;height:min(72vh,680px);min-height:420px;border:1px solid rgba(0,0,0,.14);background:#fff;overflow:hidden;font:inherit;color:var(--pmap-ink)}',
     '.pmap-wrap[hidden]{display:none}',
-    '.pmap-canvas{position:absolute;inset:0}',
+    '.pmap-wrap .pmap-canvas{position:absolute;inset:0;width:100%;height:100%}',
     '.pmap-wrap .maplibregl-canvas{outline:none}',
     '.pmap-m{display:flex;align-items:center;justify-content:center;border-radius:50%;border:0;padding:0;cursor:pointer;background:var(--pmap-brand);color:#fff;font:600 13px/1 inherit;font-family:inherit;box-shadow:0 0 0 4px rgba(254,64,12,.16);transition:box-shadow .15s}',
     '.maplibregl-marker-covered{pointer-events:none}',
@@ -192,9 +192,10 @@
     '.pmap-co{display:block;padding:12px 14px;color:inherit;text-decoration:none}',
     'a.pmap-co:hover{background:rgba(254,64,12,.06)}',
     '.pmap-top{display:flex;align-items:center;gap:10px;margin-bottom:6px}',
-    '.pmap-logo{display:flex;align-items:center;height:22px;max-width:92px}',
-    '.pmap-logo img{max-height:22px;max-width:92px;width:auto;object-fit:contain}',
+    '.pmap-logo{display:flex;align-items:center;flex:0 0 auto;height:22px}',
+    '.pmap-logo img{display:block;height:22px;width:auto;max-width:96px;object-fit:contain}',
     '.pmap-nm{font-weight:600;font-size:.95rem}',
+    '.pmap-sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}',
     '.pmap-st{margin-left:auto;font-size:.75rem;display:flex;align-items:center;gap:5px;white-space:nowrap}',
     '.pmap-st i{width:8px;height:8px;border-radius:50%;background:var(--pmap-active)}',
     '.pmap-st.ex i{background:var(--pmap-exit)}',
@@ -219,7 +220,7 @@
     listWrapper.parentNode.insertBefore(toggle, listWrapper);
 
     wrap = el('div', 'pmap-wrap'); wrap.hidden = true;
-    mapEl = el('div', 'pmap-canvas');
+    mapEl = el('div', 'pmap-canvas'); mapEl.style.cssText = 'position:absolute;inset:0;width:100%;height:100%'; // inline, so MapLibre's own CSS (position:relative) can't win
     var ctl = el('div', 'pmap-ctl');
     var bProj = el('button', '', 'Flat map'); bProj.type = 'button';
     bProj.addEventListener('click', function () {
@@ -304,11 +305,12 @@
       var li = el('li'), row = c.url ? el('a', 'pmap-co') : el('div', 'pmap-co');
       if (c.url) { row.href = c.url; row.target = '_blank'; row.rel = 'noopener'; }
       var top = el('div', 'pmap-top');
+      var nm = el('span', 'pmap-nm' + (c.logo ? ' pmap-sr' : ''), c.name); // logo only; name stays for screen readers and as fallback
       if (c.logo) {
         var lg = el('span', 'pmap-logo'), im = el('img'); im.src = c.logo; im.alt = ''; im.loading = 'lazy';
-        im.onerror = function () { lg.remove(); }; lg.appendChild(im); top.appendChild(lg);
+        im.onerror = function () { lg.remove(); nm.classList.remove('pmap-sr'); }; lg.appendChild(im); top.appendChild(lg);
       }
-      top.appendChild(el('span', 'pmap-nm', c.name));
+      top.appendChild(nm);
       var st = el('span', 'pmap-st' + (c.status === 'Exit' ? ' ex' : '')); st.appendChild(el('i')); st.appendChild(document.createTextNode(c.status));
       top.appendChild(st); row.appendChild(top);
       if (c.mission) row.appendChild(el('span', 'pmap-ms', c.mission));
